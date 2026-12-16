@@ -39,7 +39,8 @@ function render_admin_header(string $pageTitle, string $activeNav = 'dashboard')
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
   <title><?= e($pageTitle) ?> — Admin</title>
   <link rel="icon" type="image/svg+xml" href="<?= e(asset_url('assets/favicon.svg')) ?>">
-  <link rel="apple-touch-icon" href="<?= e(asset_url('assets/favicon.svg')) ?>">
+  <link rel="icon" type="image/png" sizes="64x64" href="<?= e(asset_url('assets/favicon.png')) ?>">
+  <link rel="apple-touch-icon" href="<?= e(asset_url('assets/favicon.png')) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
