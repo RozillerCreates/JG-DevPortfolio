@@ -1,0 +1,18 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs & Temp files
+*.log
+tmp/
+.env
+.env.local
+
+# Keep seeded portfolio uploads, ignore ad-hoc local resume PDFs if sensitive
+uploads/resume/*.pdf
