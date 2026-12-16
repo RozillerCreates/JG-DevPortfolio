@@ -9,12 +9,18 @@ define('APP_ROOT', dirname(__DIR__));
 define('UPLOAD_ROOT', APP_ROOT . DIRECTORY_SEPARATOR . 'uploads');
 define('MAX_UPLOAD_BYTES', 5 * 1024 * 1024); // 5 MB
 
-// Database configuration (standard XAMPP / local MySQL defaults)
-define('DB_HOST', getenv('PORTFOLIO_DB_HOST') ?: '127.0.0.1');
-define('DB_PORT', getenv('PORTFOLIO_DB_PORT') ?: '3306');
-define('DB_NAME', getenv('PORTFOLIO_DB_NAME') ?: 'portfolio_db');
-define('DB_USER', getenv('PORTFOLIO_DB_USER') ?: 'root');
-define('DB_PASS', getenv('PORTFOLIO_DB_PASS') !== false ? (string) getenv('PORTFOLIO_DB_PASS') : '');
+// Optional server-only credentials file (gitignored — ideal for InfinityFree / cPanel)
+$localConfigFile = __DIR__ . DIRECTORY_SEPARATOR . 'config.local.php';
+if (is_file($localConfigFile)) {
+    require_once $localConfigFile;
+}
+
+// Database configuration (standard XAMPP / local MySQL defaults, or environment variables)
+if (!defined('DB_HOST')) define('DB_HOST', getenv('PORTFOLIO_DB_HOST') ?: '127.0.0.1');
+if (!defined('DB_PORT')) define('DB_PORT', getenv('PORTFOLIO_DB_PORT') ?: '3306');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('PORTFOLIO_DB_NAME') ?: 'portfolio_db');
+if (!defined('DB_USER')) define('DB_USER', getenv('PORTFOLIO_DB_USER') ?: 'root');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('PORTFOLIO_DB_PASS') !== false ? (string) getenv('PORTFOLIO_DB_PASS') : '');
 
 /**
  * Dynamically detect BASE_URL so the app works identically in:

@@ -1,6 +1,4 @@
-# Prevent PHP or CGI execution inside uploaded media directories (Apache / XAMPP)
-Options -Indexes -ExecCGI
-
+# Prevent PHP or CGI execution inside uploaded media directories (Apache / XAMPP / InfinityFree)
 <FilesMatch "\.(php|php\d|phtml|phar|pl|py|jsp|asp|sh|cgi)$">
     <IfModule mod_authz_core.c>
         Require all denied

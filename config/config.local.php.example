@@ -1,0 +1,16 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Hosting / Production Database Credentials (InfinityFree / cPanel)
+ *
+ * Copy or rename this file to `config/config.local.php` on your hosting server
+ * and fill in the 4 MySQL values from InfinityFree Control Panel -> MySQL Databases.
+ * (`config/config.local.php` is gitignored so your password stays private.)
+ */
+
+define('DB_HOST', 'sqlXXX.infinityfree.com');      // MySQL Host Name
+define('DB_PORT', '3306');
+define('DB_NAME', 'if0_XXXXXXXX_portfolio');       // MySQL DB Name
+define('DB_USER', 'if0_XXXXXXXX');                 // MySQL User Name
+define('DB_PASS', 'YOUR_INFINITYFREE_PASSWORD');   // MySQL Password (vPanel password)

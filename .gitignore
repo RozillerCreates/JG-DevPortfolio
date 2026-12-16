@@ -13,6 +13,7 @@ desktop.ini
 tmp/
 .env
 .env.local
+config/config.local.php
 
 # Keep seeded portfolio uploads, ignore ad-hoc local resume PDFs if sensitive
 uploads/resume/*.pdf
