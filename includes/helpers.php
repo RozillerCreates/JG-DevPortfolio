@@ -46,7 +46,7 @@ function media_url(?string $path): ?string
     if (preg_match('#^https?://#i', $trimmed) === 1) {
         return $trimmed;
     }
-    return url($trimmed);
+    return asset_url($trimmed);
 }
 
 /**
