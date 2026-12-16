@@ -2581,6 +2581,11 @@ body.is-scrolled.page-home.in-dark-band .nav-cta-avatar {
   .top-meta-fixed {
     right: 1.5rem;
   }
+
+  .top-meta-clock > span:first-child,
+  .top-meta-clock > .meta-sep {
+    display: none;
+  }
 }
 
 @media (max-width: 960px) {
