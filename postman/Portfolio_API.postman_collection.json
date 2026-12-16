@@ -1,420 +1,939 @@
 {
-  "info": {
-    "_postman_id": "7814e1e3-portfolio-vanilla-php-api",
-    "name": "John Roziller Portfolio & CMS — Vanilla PHP REST API",
-    "description": "Complete REST API collection for the zero-framework Personal Coding Portfolio & CMS (PHP 8, MySQL, JS, CSS, HTML).\n\nQuick Start:\n1. Set the `base_url` variable (pre-configured to http://127.0.0.1:8088 for your local PHP server, or http://localhost/portfolio for XAMPP).\n2. Run `Auth -> Login (Admin)` — its Test script automatically saves the returned Bearer token into `{{token}}`!\n3. Run any GET / POST / PUT / PATCH / DELETE request across Profile, Socials, Projects, Skills, Experience, and Messages.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    { "key": "base_url", "value": "http://127.0.0.1:8088", "type": "string" },
-    { "key": "token", "value": "", "type": "string" },
-    { "key": "project_id", "value": "1", "type": "string" },
-    { "key": "skill_id", "value": "1", "type": "string" },
-    { "key": "exp_id", "value": "1", "type": "string" },
-    { "key": "social_id", "value": "1", "type": "string" },
-    { "key": "message_id", "value": "1", "type": "string" }
-  ],
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      { "key": "token", "value": "{{token}}", "type": "string" }
-    ]
-  },
-  "item": [
-    {
-      "name": "0. API Index",
-      "item": [
-        {
-          "name": "GET API Directory",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/index.php"
-          }
-        }
-      ]
-    },
-    {
-      "name": "1. Auth",
-      "item": [
-        {
-          "name": "POST Login (Auto-Saves Token)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Login returned 200 OK', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "const json = pm.response.json();",
-                  "if (json && json.ok && json.data && json.data.token) {",
-                  "    pm.collectionVariables.set('token', json.data.token);",
-                  "    console.log('Saved Bearer token to {{token}}');",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"identifier\": \"roziller\",\n  \"password\": \"Admin@2028\",\n  \"label\": \"Postman Desktop\"\n}"
-            },
-            "url": "{{base_url}}/api/auth.php"
-          }
-        },
-        {
-          "name": "GET Current Admin (Me)",
-          "request": {
-            "method": "GET",
-            "url": "{{base_url}}/api/auth.php"
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Profile & Settings",
-      "item": [
-        {
-          "name": "GET Public Profile & Stats",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/profile.php"
-          }
-        },
-        {
-          "name": "PUT Update Profile & Accent Color",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"full_name\": \"John Roziller T. Gomisong\",\n  \"headline\": \"CS Student & Software Engineer / Full-Stack Web Developer\",\n  \"availability_text\": \"Open to internships & dev collaborations\",\n  \"is_available\": 1,\n  \"default_theme\": \"light\",\n  \"accent_color\": \"#101219\"\n}"
-            },
-            "url": "{{base_url}}/api/profile.php"
-          }
-        }
-      ]
-    },
-    {
-      "name": "3. Social Links",
-      "item": [
-        {
-          "name": "GET All Social Links",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/socials.php"
-          }
-        },
-        {
-          "name": "POST Create Social Link",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.ok && json.data && json.data.id) {",
-                  "    pm.collectionVariables.set('social_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"platform\": \"LinkedIn\",\n  \"label\": \"in/roziller\",\n  \"url\": \"https://linkedin.com\",\n  \"icon_key\": \"linkedin\",\n  \"sort_order\": 4,\n  \"is_visible\": 1\n}"
-            },
-            "url": "{{base_url}}/api/socials.php"
-          }
-        },
-        {
-          "name": "PUT Update Social Link",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"label\": \"John Roziller (LinkedIn)\",\n  \"is_visible\": 1\n}"
-            },
-            "url": "{{base_url}}/api/socials.php?id={{social_id}}"
-          }
-        },
-        {
-          "name": "DELETE Social Link",
-          "request": {
-            "method": "DELETE",
-            "url": "{{base_url}}/api/socials.php?id={{social_id}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "4. Projects",
-      "item": [
-        {
-          "name": "GET All Projects",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/projects.php"
-          }
-        },
-        {
-          "name": "GET Single Project by Slug",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/projects.php?slug=hugatiera-marketplace"
-          }
-        },
-        {
-          "name": "POST Create Project",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.ok && json.data && json.data.id) {",
-                  "    pm.collectionVariables.set('project_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman Verified API Project\",\n  \"summary\": \"Created directly via POST /api/projects.php from Postman.\",\n  \"description_md\": \"## Overview\\nTested with **Postman** and saved to **MySQL**.\\n\\n```php\\necho 'Hello API';\\n```\",\n  \"tech_stack\": \"PHP 8, MySQL, REST API, Postman\",\n  \"category\": \"Full-Stack\",\n  \"github_url\": \"https://github.com/RozillerCreates\",\n  \"bento_size\": \"normal\",\n  \"is_featured\": 0,\n  \"is_published\": 1,\n  \"sort_order\": 10\n}"
-            },
-            "url": "{{base_url}}/api/projects.php"
-          }
-        },
-        {
-          "name": "PUT Update Project",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman Verified API Project (Updated)\",\n  \"bento_size\": \"wide\",\n  \"is_featured\": 1\n}"
-            },
-            "url": "{{base_url}}/api/projects.php?id={{project_id}}"
-          }
-        },
-        {
-          "name": "DELETE Project",
-          "request": {
-            "method": "DELETE",
-            "url": "{{base_url}}/api/projects.php?id={{project_id}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Skills",
-      "item": [
-        {
-          "name": "GET All Skills",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/skills.php"
-          }
-        },
-        {
-          "name": "POST Create Skill",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.ok && json.data && json.data.id) {",
-                  "    pm.collectionVariables.set('skill_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman API Testing\",\n  \"category\": \"Tools & Engineering\",\n  \"proficiency\": 88,\n  \"level_label\": \"Core\",\n  \"sort_order\": 5\n}"
-            },
-            "url": "{{base_url}}/api/skills.php"
-          }
-        },
-        {
-          "name": "PUT Update Skill",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"proficiency\": 95,\n  \"level_label\": \"Core\"\n}"
-            },
-            "url": "{{base_url}}/api/skills.php?id={{skill_id}}"
-          }
-        },
-        {
-          "name": "DELETE Skill",
-          "request": {
-            "method": "DELETE",
-            "url": "{{base_url}}/api/skills.php?id={{skill_id}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "6. Experience & Education",
-      "item": [
-        {
-          "name": "GET All Timeline Entries",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": "{{base_url}}/api/experience.php"
-          }
-        },
-        {
-          "name": "POST Create Timeline Entry",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.ok && json.data && json.data.id) {",
-                  "    pm.collectionVariables.set('exp_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"entry_type\": \"experience\",\n  \"role_title\": \"Full-Stack Developer Intern\",\n  \"organization\": \"Tech Studio\",\n  \"location\": \"Zamboanga City, PH\",\n  \"start_date\": \"2026\",\n  \"end_date\": \"Present\",\n  \"description\": \"Built RESTful PHP APIs and MySQL reporting modules.\",\n  \"sort_order\": 3\n}"
-            },
-            "url": "{{base_url}}/api/experience.php"
-          }
-        },
-        {
-          "name": "PUT Update Timeline Entry",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"role_title\": \"Software Engineer Intern\"\n}"
-            },
-            "url": "{{base_url}}/api/experience.php?id={{exp_id}}"
-          }
-        },
-        {
-          "name": "DELETE Timeline Entry",
-          "request": {
-            "method": "DELETE",
-            "url": "{{base_url}}/api/experience.php?id={{exp_id}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "7. Messages Inbox",
-      "item": [
-        {
-          "name": "POST Submit Public Contact Message",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.ok && json.data && json.data.id) {",
-                  "    pm.collectionVariables.set('message_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"first_name\": \"Maria\",\n  \"middle_name\": \"Clara\",\n  \"last_name\": \"Santos\",\n  \"sender_email\": \"maria.santos@wmsu.edu.ph\",\n  \"sender_phone\": \"+63 917 555 0199\",\n  \"sender_company\": \"WMSU CS Dept\",\n  \"sender_social\": \"https://github.com/RozillerCreates\",\n  \"preferred_contact\": \"Email\",\n  \"subject\": \"Testing Contact API from Postman\",\n  \"body\": \"Hello John! This message was submitted via POST /api/messages.php in Postman with separated names and contact info.\"\n}"
-            },
-            "url": "{{base_url}}/api/messages.php"
-          }
-        },
-        {
-          "name": "GET Admin Messages Inbox",
-          "request": {
-            "method": "GET",
-            "url": "{{base_url}}/api/messages.php"
-          }
-        },
-        {
-          "name": "PATCH Mark Message as Read",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"is_read\": 1\n}"
-            },
-            "url": "{{base_url}}/api/messages.php?id={{message_id}}"
-          }
-        },
-        {
-          "name": "DELETE Message",
-          "request": {
-            "method": "DELETE",
-            "url": "{{base_url}}/api/messages.php?id={{message_id}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "8. Logout (Cleanup)",
-      "item": [
-        {
-          "name": "DELETE Logout (Revoke Token)",
-          "request": {
-            "method": "DELETE",
-            "url": "{{base_url}}/api/auth.php"
-          }
-        }
-      ]
-    }
-  ]
+    "info":  {
+                 "_postman_id":  "7814e1e3-portfolio-vanilla-php-api",
+                 "name":  "John Roziller Portfolio \u0026 CMS — Vanilla PHP REST API",
+                 "description":  "Complete REST API collection for the zero-framework Personal Coding Portfolio \u0026 CMS (PHP 8, MySQL, JS, CSS, HTML).\n\nQuick Start:\n1. Set the `base_url` variable (pre-configured to http://127.0.0.1:8088 for your local PHP server, or http://localhost/portfolio for XAMPP).\n2. Run `Auth -\u003e Login (Admin)` — its Test script automatically saves the returned Bearer token into `{{token}}`!\n3. Run any GET / POST / PUT / PATCH / DELETE request across Profile, Socials, Projects, Skills, Experience, and Messages.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://127.0.0.1:8088",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "token",
+                         "value":  "",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "project_id",
+                         "value":  "1",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "skill_id",
+                         "value":  "1",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "exp_id",
+                         "value":  "1",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "social_id",
+                         "value":  "1",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "message_id",
+                         "value":  "1",
+                         "type":  "string"
+                     }
+                 ],
+    "auth":  {
+                 "type":  "bearer",
+                 "bearer":  [
+                                {
+                                    "key":  "token",
+                                    "value":  "{{token}}",
+                                    "type":  "string"
+                                }
+                            ]
+             },
+    "item":  [
+                 {
+                     "name":  "0. API Index",
+                     "item":  [
+                                  {
+                                      "name":  "GET API Directory",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/index.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "1. Auth",
+                     "item":  [
+                                  {
+                                      "name":  "POST Login (Auto-Saves Token)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "if (json \u0026\u0026 json.ok \u0026\u0026 json.data \u0026\u0026 json.data.token) {",
+                                                                                    "    pm.collectionVariables.set(\u0027token\u0027, json.data.token);",
+                                                                                    "    console.log(\u0027Saved Bearer token to {{token}}\u0027);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"identifier\": \"roziller\",\n  \"password\": \"Admin@2028\",\n  \"label\": \"Postman Desktop\"\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/auth.php"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "GET Current Admin (Me)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/auth.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "2. Profile \u0026 Settings",
+                     "item":  [
+                                  {
+                                      "name":  "GET Public Profile \u0026 Stats",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/profile.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "PUT Update Profile \u0026 Accent Color",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"full_name\": \"John Roziller T. Gomisong\",\n  \"headline\": \"CS Student \u0026 Software Engineer / Full-Stack Web Developer\",\n  \"availability_text\": \"Open to internships \u0026 dev collaborations\",\n  \"is_available\": 1,\n  \"default_theme\": \"light\",\n  \"accent_color\": \"#101219\"\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/profile.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "3. Social Links",
+                     "item":  [
+                                  {
+                                      "name":  "GET All Social Links",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/socials.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "POST Create Social Link",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "if (json \u0026\u0026 json.ok \u0026\u0026 json.data \u0026\u0026 json.data.id) { pm.collectionVariables.set(\u0027social_id\u0027, String(json.data.id)); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"platform\": \"LinkedIn\",\n  \"label\": \"in/roziller\",\n  \"url\": \"https://linkedin.com\",\n  \"icon_key\": \"linkedin\",\n  \"sort_order\": 4,\n  \"is_visible\": 1\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/socials.php"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "PUT Update Social Link",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"label\": \"John Roziller (LinkedIn)\",\n  \"is_visible\": 1\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/socials.php?id={{social_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE Social Link",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{base_url}}/api/socials.php?id={{social_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "4. Projects",
+                     "item":  [
+                                  {
+                                      "name":  "GET All Projects",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/projects.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "GET Single Project by Slug",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/projects.php?slug=hugatiera-marketplace"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "POST Create Project",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "if (json \u0026\u0026 json.ok \u0026\u0026 json.data \u0026\u0026 json.data.id) { pm.collectionVariables.set(\u0027project_id\u0027, String(json.data.id)); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Postman Verified API Project\",\n  \"summary\": \"Created directly via POST /api/projects.php from Postman.\",\n  \"description_md\": \"## Overview\\nTested with **Postman** and saved to **MySQL**.\\n\\n```php\\necho \u0027Hello API\u0027;\\n```\",\n  \"tech_stack\": \"PHP 8, MySQL, REST API, Postman\",\n  \"category\": \"Full-Stack\",\n  \"github_url\": \"https://github.com/RozillerCreates\",\n  \"bento_size\": \"normal\",\n  \"is_featured\": 0,\n  \"is_published\": 1,\n  \"sort_order\": 10\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/projects.php"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "PUT Update Project",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Postman Verified API Project (Updated)\",\n  \"bento_size\": \"wide\",\n  \"is_featured\": 1\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/projects.php?id={{project_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE Project",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{base_url}}/api/projects.php?id={{project_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "5. Skills",
+                     "item":  [
+                                  {
+                                      "name":  "GET All Skills",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/skills.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "POST Create Skill",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "if (json \u0026\u0026 json.ok \u0026\u0026 json.data \u0026\u0026 json.data.id) { pm.collectionVariables.set(\u0027skill_id\u0027, String(json.data.id)); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Postman API Testing\",\n  \"category\": \"Tools \u0026 Engineering\",\n  \"proficiency\": 88,\n  \"level_label\": \"Core\",\n  \"sort_order\": 5\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/skills.php"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "PUT Update Skill",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"proficiency\": 95,\n  \"level_label\": \"Core\"\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/skills.php?id={{skill_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE Skill",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{base_url}}/api/skills.php?id={{skill_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "6. Experience \u0026 Education",
+                     "item":  [
+                                  {
+                                      "name":  "GET All Timeline Entries",
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/experience.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "POST Create Timeline Entry",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "if (json \u0026\u0026 json.ok \u0026\u0026 json.data \u0026\u0026 json.data.id) { pm.collectionVariables.set(\u0027exp_id\u0027, String(json.data.id)); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"entry_type\": \"experience\",\n  \"role_title\": \"Full-Stack Developer Intern\",\n  \"organization\": \"Tech Studio\",\n  \"location\": \"Zamboanga City, PH\",\n  \"start_date\": \"2026\",\n  \"end_date\": \"Present\",\n  \"description\": \"Built RESTful PHP APIs and MySQL reporting modules.\",\n  \"sort_order\": 3\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/experience.php"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "PUT Update Timeline Entry",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"role_title\": \"Software Engineer Intern\"\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/experience.php?id={{exp_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE Timeline Entry",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{base_url}}/api/experience.php?id={{exp_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "7. Messages Inbox",
+                     "item":  [
+                                  {
+                                      "name":  "POST Submit Public Contact Message",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 201\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "if (json \u0026\u0026 json.ok \u0026\u0026 json.data \u0026\u0026 json.data.id) { pm.collectionVariables.set(\u0027message_id\u0027, String(json.data.id)); }"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               },
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"first_name\": \"Maria\",\n  \"middle_name\": \"Clara\",\n  \"last_name\": \"Santos\",\n  \"sender_email\": \"maria.santos@wmsu.edu.ph\",\n  \"sender_phone\": \"+63 917 555 0199\",\n  \"sender_company\": \"WMSU CS Dept\",\n  \"sender_social\": \"https://github.com/RozillerCreates\",\n  \"preferred_contact\": \"Email\",\n  \"subject\": \"Testing Contact API from Postman\",\n  \"body\": \"Hello John! This message was submitted via POST /api/messages.php in Postman with separated names and contact info.\"\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/messages.php"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "GET Admin Messages Inbox",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{base_url}}/api/messages.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "PATCH Mark Message as Read",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"is_read\": 1\n}"
+                                                               },
+                                                      "url":  "{{base_url}}/api/messages.php?id={{message_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "DELETE Message",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{base_url}}/api/messages.php?id={{message_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "8. Logout (Cleanup)",
+                     "item":  [
+                                  {
+                                      "name":  "DELETE Logout (Revoke Token)",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{base_url}}/api/auth.php"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status code is 200\u0027, function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Response is valid JSON with ok: true\u0027, function () {",
+                                                                                    "    const json = pm.response.json();",
+                                                                                    "    pm.expect(json).to.be.an(\u0027object\u0027);",
+                                                                                    "    pm.expect(json.ok).to.eql(true);",
+                                                                                    "});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ]
 }
